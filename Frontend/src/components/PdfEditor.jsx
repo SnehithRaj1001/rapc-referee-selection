@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -184,7 +184,7 @@ export default function PdfEditor({ pdfUrl, onStampPlace, verificationHash, sele
           onMouseLeave={() => { setIsOverPage(false); setCursorPos(null); }}
           onClick={handleClick}
         >
-          <Document file={{ url: pdfUrl, withCredentials: true }} onLoadSuccess={onDocumentLoadSuccess} loading={
+          <Document file={useMemo(() => ({ url: pdfUrl, withCredentials: true }), [pdfUrl])} onLoadSuccess={onDocumentLoadSuccess} loading={
             <div style={{ width: 595, height: 842, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)', fontSize: '1rem' }}>
               Loading PDF…
             </div>
