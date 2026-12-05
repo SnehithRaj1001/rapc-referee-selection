@@ -8,7 +8,7 @@ const pool = require('../db/pool');
 // In-memory CAPTCHA store (captchaId -> { text, expiresAt })
 const captchaStore = new Map();
 const CAPTCHA_TTL_MS = 5 * 60 * 1000;
-const CAPTCHA_CHARS = 'abcdefghijklmnopqrstuvwxyz23456789';
+const CAPTCHA_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function generateCaptchaSvg(text) {
   const width = 160;
