@@ -493,6 +493,7 @@ router.put('/:id', authenticate, authorize('admin', 'rapcStaff', 'vc'), upload.s
     } else {
       // Admin and rapcStaff can update all content fields
     // Upsert student record if scholar or guide name is updated
+    let student_id = null;
     if (phd_scholar_name && phd_guide_name) {
       const studentRes = await pool.query(
         `INSERT INTO students (phd_scholar_name, phd_guide_name)
@@ -502,8 +503,9 @@ router.put('/:id', authenticate, authorize('admin', 'rapcStaff', 'vc'), upload.s
         [phd_scholar_name.trim(), phd_guide_name.trim()]
       );
       if (studentRes.rows[0]) {
+        student_id = studentRes.rows[0].id;
         fields.push(`student_id = $${idx++}`);
-        values.push(studentRes.rows[0].id);
+        values.push(student_id);
       }
     }
 
