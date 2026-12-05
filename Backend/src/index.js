@@ -20,7 +20,13 @@ const PORT = process.env.PORT || 5000;
 // ── Security Middleware ───────────────────────────────────────────────────────
 // Helmet sets various HTTP security headers (XSS protection, clickjacking, etc.)
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: "cross-origin" }
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  frameguard: false,
+  contentSecurityPolicy: {
+    directives: {
+      frameAncestors: ["'self'", process.env.FRONTEND_URL].filter(Boolean),
+    },
+  },
 }));
 
 // Disable caching for API endpoints
