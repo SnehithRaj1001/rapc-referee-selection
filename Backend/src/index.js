@@ -14,6 +14,7 @@ const subjectRoutes  = require('./routes/subjects');
 const recordRoutes   = require('./routes/records');
 
 const app  = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // ── Security Middleware ───────────────────────────────────────────────────────
