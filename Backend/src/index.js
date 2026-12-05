@@ -66,8 +66,8 @@ app.use((req, res, next) => {
   res.setHeader('Access-Control-Expose-Headers', 'X-CSRF-Token');
   res.setHeader('X-CSRF-Token', csrfToken);
 
-  // Skip check for the login route and safe methods
-  if (CSRF_SAFE_METHODS.has(req.method) || req.path === '/api/auth/login') {
+  // Skip check for login/logout routes and safe methods
+  if (CSRF_SAFE_METHODS.has(req.method) || req.path === '/api/auth/login' || req.path === '/api/auth/logout') {
     return next();
   }
 
