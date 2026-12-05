@@ -7,6 +7,7 @@ const fs = require('fs');
 const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
+const UPLOADS_DIR = process.env.UPLOAD_DIR ? path.resolve(process.env.UPLOAD_DIR) : UPLOADS_DIR;
 
 async function upsertReferee(email, name, address, mobile) {
   const cleanEmail = email.trim().toLowerCase();
@@ -59,7 +60,7 @@ async function upsertReferee(email, name, address, mobile) {
 // Configure multer storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const dir = path.join(__dirname, '../../uploads');
+    const dir = UPLOADS_DIR;
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
@@ -86,11 +87,11 @@ function moveUploadedPdf(tempFilename, staffName, subjectName, studentId, studen
   const safeStudent = sanitizePathPart(studentName, 'Student');
   const safeId = studentId ? String(studentId) : 'NA';
 
-  const targetDir = path.join(__dirname, '../../uploads', safeStaff, safeSubject);
+  const targetDir = path.join(UPLOADS_DIR, safeStaff, safeSubject);
   if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
 
   const targetFilename = `${safeId}_${safeStudent}_${safeStaff}.pdf`;
-  const oldPath = path.join(__dirname, '../../uploads', tempFilename);
+  const oldPath = path.join(UPLOADS_DIR, tempFilename);
   const newPath = path.join(targetDir, targetFilename);
 
   if (fs.existsSync(oldPath)) {
@@ -250,7 +251,7 @@ router.post('/', authenticate, authorize('admin', 'rapcStaff'), upload.single('p
   let pdf_path = req.file ? req.file.filename : null;
 
   if (req.file) {
-    const filePath = path.join(__dirname, '../../uploads', req.file.filename);
+    const filePath = path.join(UPLOADS_DIR, req.file.filename);
     const buffer = Buffer.alloc(5);
     try {
       const fd = fs.openSync(filePath, 'r');
@@ -286,7 +287,7 @@ router.post('/', authenticate, authorize('admin', 'rapcStaff'), upload.single('p
   for (const [key, val] of Object.entries(textFields)) {
     if (val !== undefined && typeof val === 'string' && val.length > MAX_LEN) {
       if (req.file) {
-        const filePath = path.join(__dirname, '../../uploads', req.file.filename);
+        const filePath = path.join(UPLOADS_DIR, req.file.filename);
         if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
       }
       return res.status(400).json({ error: `${key} exceeds maximum length of ${MAX_LEN} characters` });
@@ -372,7 +373,7 @@ router.put('/:id', authenticate, authorize('admin', 'rapcStaff', 'vc'), upload.s
   try {
     // If a new PDF was uploaded, validate PDF magic bytes
     if (req.file) {
-      const filePath = path.join(__dirname, '../../uploads', req.file.filename);
+      const filePath = path.join(UPLOADS_DIR, req.file.filename);
       const buffer = Buffer.alloc(5);
       try {
         const fd = fs.openSync(filePath, 'r');
@@ -392,7 +393,7 @@ router.put('/:id', authenticate, authorize('admin', 'rapcStaff', 'vc'), upload.s
     const { rows: check } = await pool.query('SELECT created_by, status, pdf_path FROM records WHERE id = $1', [req.params.id]);
     if (!check[0]) {
       if (req.file) {
-        const fp = path.join(__dirname, '../../uploads', req.file.filename);
+        const fp = path.join(UPLOADS_DIR, req.file.filename);
         if (fs.existsSync(fp)) fs.unlinkSync(fp);
       }
       return res.status(404).json({ error: 'Record not found' });
@@ -401,7 +402,7 @@ router.put('/:id', authenticate, authorize('admin', 'rapcStaff', 'vc'), upload.s
     // Block modifications for rapcStaff if already marked as 'selected'
     if (check[0].status === 'selected' && req.user.role === 'rapcStaff') {
       if (req.file) {
-        const fp = path.join(__dirname, '../../uploads', req.file.filename);
+        const fp = path.join(UPLOADS_DIR, req.file.filename);
         if (fs.existsSync(fp)) fs.unlinkSync(fp);
       }
       return res.status(400).json({ error: 'Cannot modify a finalized/selected record' });
@@ -410,7 +411,7 @@ router.put('/:id', authenticate, authorize('admin', 'rapcStaff', 'vc'), upload.s
     // Ownership check for rapcStaff
     if (req.user.role === 'rapcStaff' && check[0].created_by !== req.user.id) {
       if (req.file) {
-        const fp = path.join(__dirname, '../../uploads', req.file.filename);
+        const fp = path.join(UPLOADS_DIR, req.file.filename);
         if (fs.existsSync(fp)) fs.unlinkSync(fp);
       }
       return res.status(403).json({ error: 'Access denied' });
@@ -543,7 +544,7 @@ router.put('/:id', authenticate, authorize('admin', 'rapcStaff', 'vc'), upload.s
 
         // Clean up old pdf file if exists
         if (check[0].pdf_path) {
-          const oldPath = path.join(__dirname, '../../uploads', check[0].pdf_path);
+          const oldPath = path.join(UPLOADS_DIR, check[0].pdf_path);
           if (fs.existsSync(oldPath)) {
             try { fs.unlinkSync(oldPath); } catch(e) {}
           }
@@ -586,7 +587,7 @@ router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
     if (result.rowCount === 0) return res.status(404).json({ error: 'Record not found' });
     
     if (rows[0] && rows[0].pdf_path) {
-      const filePath = path.join(__dirname, '../../uploads', rows[0].pdf_path);
+      const filePath = path.join(UPLOADS_DIR, rows[0].pdf_path);
       if (fs.existsSync(filePath)) {
         fs.unlinkSync(filePath);
       }
@@ -642,9 +643,9 @@ router.post('/:id/stamp', authenticate, authorize('vc'), async (req, res) => {
     if (!rows[0].pdf_path) return res.status(400).json({ error: 'No PDF associated with this record' });
     if (rows[0].status === 'selected') return res.status(400).json({ error: 'Record is already finalized' });
 
-    const filePath = path.join(__dirname, '../../uploads', rows[0].pdf_path);
+    const filePath = path.join(UPLOADS_DIR, rows[0].pdf_path);
     // Prevent path traversal via malicious pdf_path in DB
-    const uploadsDir = path.resolve(__dirname, '../../uploads');
+    const uploadsDir = UPLOADS_DIR;
     if (!path.resolve(filePath).startsWith(uploadsDir)) {
       return res.status(400).json({ error: 'Invalid file path' });
     }
