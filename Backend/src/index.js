@@ -76,7 +76,9 @@ app.use((req, res, next) => {
 
 // Serve uploaded PDFs — require authentication and prevent path traversal
 const { authenticate } = require('./middleware/auth');
-const uploadsDir = path.resolve(__dirname, '../uploads');
+const uploadsDir = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.resolve(__dirname, '../uploads');
 app.use('/uploads', authenticate, (req, res, next) => {
   // Prevent path traversal — resolve the full path and ensure it stays inside uploadsDir
   const requestedPath = path.resolve(uploadsDir, req.path.replace(/^\//, ''));
