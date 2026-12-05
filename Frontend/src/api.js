@@ -1,8 +1,10 @@
 import axios from 'axios';
 
+let latestCsrfToken = '';
+
 function getCsrfToken() {
   const match = document.cookie.split('; ').find((c) => c.startsWith('csrf-token='));
-  return match ? match.split('=')[1] : '';
+  return match ? match.split('=')[1] : latestCsrfToken;
 }
 
 // Shared axios instance
@@ -23,7 +25,11 @@ api.interceptors.request.use((config) => {
 
 // Auto-logout on 401 (e.g. expired 8h JWT)
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const headerToken = response.headers?.['x-csrf-token'];
+    if (headerToken) latestCsrfToken = headerToken;
+    return response;
+  },
   (error) => {
     const url = error.config?.url || '';
     if (error.response?.status === 401 && !url.includes('/api/auth/login')) {

@@ -500,10 +500,10 @@ export default function VCDashboard() {
               {selectedRecord && (
                 selectedRecord.pdf_path ? (
                   isFinalized ? (
-                    <iframe src={`/uploads/${selectedRecord.pdf_path}`} style={{ width: '100%', minHeight: '400px', height: '60vh', border: 'none', borderRadius: '8px' }} title="PDF Preview" />
+                    <iframe src={`${import.meta.env.VITE_API_URL || ''}/uploads/${selectedRecord.pdf_path}`} style={{ width: '100%', minHeight: '400px', height: '60vh', border: 'none', borderRadius: '8px' }} title="PDF Preview" />
                   ) : (
                     <PdfEditor 
-                      pdfUrl={`/uploads/${selectedRecord.pdf_path}`} 
+                      pdfUrl={`${import.meta.env.VITE_API_URL || ''}/uploads/${selectedRecord.pdf_path}`} 
                       onStampPlace={setStampData} 
                       verificationHash={currentHash} 
                       selectedReferees={selectedRefs}

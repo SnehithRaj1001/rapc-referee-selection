@@ -543,7 +543,7 @@ export default function AdminDashboard() {
                   {selectedRecord ? (
                     selectedRecord.pdf_path ? (
                       <iframe
-                        src={`/uploads/${selectedRecord.pdf_path}`}
+                        src={`${import.meta.env.VITE_API_URL || ''}/uploads/${selectedRecord.pdf_path}`}
                         style={{ width: '100%', minHeight: '400px', height: '60vh', border: 'none', borderRadius: '8px' }}
                         title="PDF Preview"
                       />
@@ -610,7 +610,7 @@ export default function AdminDashboard() {
 
                   <div style={{ marginTop: '30px' }}>
                     {verifiedRecord.pdf_path ? (
-                      <iframe src={`/uploads/${verifiedRecord.pdf_path}`} style={{ width: '100%', minHeight: '400px', height: '60vh', border: 'none', borderRadius: '8px', background: '#fff' }} title="PDF Preview" />
+                      <iframe src={`${import.meta.env.VITE_API_URL || ''}/uploads/${verifiedRecord.pdf_path}`} style={{ width: '100%', minHeight: '400px', height: '60vh', border: 'none', borderRadius: '8px', background: '#fff' }} title="PDF Preview" />
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', background: '#fff', padding: '20px', borderRadius: '8px', color: '#000' }}>
                         <DocumentPreview

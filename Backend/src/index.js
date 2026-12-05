@@ -54,13 +54,17 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 const CSRF_SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 app.use((req, res, next) => {
   // Issue a csrf-token cookie if not present
-  if (!req.cookies['csrf-token']) {
-    res.cookie('csrf-token', crypto.randomBytes(32).toString('hex'), {
+  let csrfToken = req.cookies['csrf-token'];
+  if (!csrfToken) {
+    csrfToken = crypto.randomBytes(32).toString('hex');
+    res.cookie('csrf-token', csrfToken, {
       httpOnly: false,       // Must be readable by JS
-      sameSite: 'strict',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict',
       secure: process.env.NODE_ENV === 'production',
     });
   }
+  res.setHeader('Access-Control-Expose-Headers', 'X-CSRF-Token');
+  res.setHeader('X-CSRF-Token', csrfToken);
 
   // Skip check for the login route and safe methods
   if (CSRF_SAFE_METHODS.has(req.method) || req.path === '/api/auth/login') {
